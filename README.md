@@ -30,6 +30,12 @@ Buka http://127.0.0.1:8000. Server menyiapkan skema saat mulai. Untuk menyiapkan
 - Untuk membuat akun admin baru, isi `ADMIN_EMAIL` dan `ADMIN_PASSWORD`, lalu jalankan `cargo run -- create-admin`.
 - Untuk mengisi paket dan booking contoh di database pengembangan, isi juga `DEMO_CUSTOMER_PASSWORD` dan jalankan `cargo run -- seed-demo`.
 
+## Deploy landing page di Vercel
+
+Impor repositori dengan Root Directory mengarah ke folder yang berisi `vercel.json`. Konfigurasi ini menjalankan `npm run build:vercel` dan menerbitkan folder `dist`, termasuk `dist/index.html` untuk landing page.
+
+Untuk mengaktifkan katalog, login, dan booking di Vercel, jalankan server Rust di hosting yang menyediakan MySQL dan penyimpanan foto permanen. Di **Settings → Environment Variables**, isi `VITE_STUDIO_BACKEND_URL` dengan origin HTTPS server Rust, misalnya `https://studio-api.example.com`, lalu deploy ulang. Variabel ini adalah alamat publik backend. Simpan kredensial MySQL dan `JWT_SECRET` di lingkungan server Rust.
+
 ## Halaman dan API
 
 Landing page publik tersedia di `/`. Halaman masuk tersedia di `/login`, registrasi di `/register`, dashboard admin di `/dashboard`, dan dashboard pengguna di `/user-dashboard`. Status aplikasi ada di `/up`.

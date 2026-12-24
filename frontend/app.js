@@ -2,11 +2,15 @@ import './app.css';
 import axios from 'axios';
 
 const tokenKey = 'starsaa_token';
+const backendOrigin = import.meta.env.VITE_STUDIO_BACKEND_URL || '';
+const apiAvailable = import.meta.env.MODE !== 'vercel' || Boolean(backendOrigin);
+const unavailableMessage = 'Server studio belum terhubung.';
 const api = axios.create({
-    baseURL: '/api',
+    baseURL: `${backendOrigin}/api`,
 });
 
 api.interceptors.request.use((config) => {
+    if (!apiAvailable) throw new Error(unavailableMessage);
     const token = localStorage.getItem(tokenKey);
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
@@ -28,7 +32,7 @@ function packageImage(path, size, quality) {
         try {
             const candidate = /^https?:\/\//i.test(path)
                 ? new URL(path)
-                : new URL(`/storage/${path.split('/').map(encodeURIComponent).join('/')}`, window.location.origin);
+                : new URL(`/storage/${path.split('/').map(encodeURIComponent).join('/')}`, backendOrigin || window.location.origin);
             if (/^https?:$/.test(candidate.protocol)) url = candidate;
         } catch {
             // Invalid or unavailable image paths use the existing default image.
@@ -72,7 +76,7 @@ async function fetchPublicData() {
                 )
                 .join('');
         } catch (error) {
-            packageList.innerHTML = `<div class="col-span-2 text-rose-200">Gagal memuat paket.</div>`;
+            packageList.innerHTML = `<div class="col-span-2 text-rose-200">${apiAvailable ? 'Gagal memuat paket.' : 'Paket belum tersedia secara online.'}</div>`;
         }
     }
 
@@ -108,7 +112,8 @@ async function fetchPublicData() {
                 )
                 .join('');
         } catch (error) {
-            sessionList.innerHTML = `<div class="col-span-3 text-rose-200">Gagal memuat sesi.</div>`;
+            if (!apiAvailable) populateSessionSelect([]);
+            sessionList.innerHTML = `<div class="col-span-3 text-rose-200">${apiAvailable ? 'Gagal memuat sesi.' : 'Jadwal belum tersedia secara online.'}</div>`;
         }
     }
 }
@@ -153,7 +158,7 @@ function attachAuthForms() {
                 }
             } catch (error) {
                 byId('login-message').textContent =
-                    error.response?.data?.message || 'Login gagal. Periksa email/password.';
+                    error.response?.data?.message || (apiAvailable ? 'Login gagal. Periksa email/password.' : unavailableMessage);
             }
         });
     }
@@ -176,7 +181,7 @@ function attachAuthForms() {
             } catch (error) {
                 const msg = error.response?.data?.errors
                     ? Object.values(error.response.data.errors).flat().join(', ')
-                    : 'Registrasi gagal.';
+                    : (apiAvailable ? 'Registrasi gagal.' : unavailableMessage);
                 byId('register-message').textContent = msg;
             }
         });
