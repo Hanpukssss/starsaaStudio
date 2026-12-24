@@ -1,0 +1,23 @@
+[package]
+name = "starsaastudio"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.8", features = ["multipart"] }
+bcrypt = "0.17"
+chrono = { version = "0.4", features = ["serde"] }
+dotenvy = "0.15"
+email_address = "0.2"
+image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
+jsonwebtoken = "9"
+rust_decimal = { version = "1", features = ["serde-with-str"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_urlencoded = "0.7"
+slug = "0.1"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "mysql", "derive", "chrono", "rust_decimal"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "fs"] }
+tower-http = { version = "0.6", features = ["cors", "fs", "set-header"] }
+uuid = { version = "1", features = ["v4"] }

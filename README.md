@@ -1,59 +1,37 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# starsaaStudio
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi pemesanan studio foto dengan backend Rust (Axum), MySQL, dan frontend Tailwind/Vite. Pengguna dapat mendaftar, masuk, melihat paket dan jadwal, serta melakukan booking. Admin dapat mengelola paket, foto paket, sesi, dan status booking dari dashboard.
 
-## About Laravel
+## Menjalankan proyek
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Siapkan Rust stable, Node.js yang didukung Vite 7 (20.19+ atau 22.12+), dan MySQL. Untuk instalasi baru, buat database kosong bernama `starsaastudio` atau sesuaikan nama database di `.env`. Jalankan perintah berikut dari folder proyek.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```powershell
+Copy-Item .env.example .env
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Simpan hasil perintah Node di `JWT_SECRET` dan isi pengaturan MySQL di `.env`. Setelah itu, jalankan aplikasi.
 
-## Learning Laravel
+```powershell
+npm ci
+npm run build
+cargo run
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Buka http://127.0.0.1:8000. Server menyiapkan skema saat mulai. Untuk menyiapkan skema saja, jalankan `cargo run -- migrate`. Selama mengedit frontend, jalankan `npm run dev` untuk membangun ulang aset ketika file berubah. Untuk menjalankan biner hasil `cargo build --release`, sertakan direktori `public/` yang memuat aset build, lalu jalankan biner dari folder yang memuat direktori tersebut.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Beralih dari aplikasi lama
 
-## Laravel Sponsors
+- Cadangkan database dan `storage/app/public` sebelum beralih. Arahkan `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` ke database MySQL lama. `DATABASE_URL` dengan skema `mysql://` juga didukung.
+- Skema memakai tabel `users`, `photo_packages`, `studio_sessions`, dan `bookings` yang sudah ada. Jika kolom `image_url` belum tersedia, proses startup menambahkannya.
+- Pertahankan foto lama di `storage/app/public` atau arahkan `STORAGE_DIR` ke direktori penyimpanan publik yang tersedia.
+- Akun dengan hash bcrypt Laravel tetap dapat digunakan. Pengguna perlu masuk kembali untuk memperoleh token Rust.
+- Untuk membuat akun admin baru, isi `ADMIN_EMAIL` dan `ADMIN_PASSWORD`, lalu jalankan `cargo run -- create-admin`.
+- Untuk mengisi paket dan booking contoh di database pengembangan, isi juga `DEMO_CUSTOMER_PASSWORD` dan jalankan `cargo run -- seed-demo`.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Halaman dan API
 
-### Premium Partners
+Landing page publik tersedia di `/`. Halaman masuk tersedia di `/login`, registrasi di `/register`, dashboard admin di `/dashboard`, dan dashboard pengguna di `/user-dashboard`. Status aplikasi ada di `/up`.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Endpoint `/api/auth` menangani registrasi, login, profil, dan logout. Endpoint `/api/packages` dan `/api/sessions` menyediakan daftar dan detail publik. Perubahan paket dan sesi memerlukan akun admin. Endpoint `/api/bookings` memakai token Bearer. Pengguna melihat booking mereka sendiri dan admin dapat melihat semua booking, memperbarui status, serta menghapus booking.
